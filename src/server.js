@@ -8,7 +8,7 @@ server.use(
   cors({
     origin: "https://localhost:5173",
     credentials: true,
-  }),
+  })
 );
 server.use(express.json({ limit: "30kb" }));
 
@@ -16,7 +16,7 @@ server.use(
   express.urlencoded({
     extended: true,
     limit: "30kb",
-  }),
+  })
 );
 
 server.use(express.static("Public"));
@@ -24,8 +24,10 @@ server.use(express.static("Public"));
 server.use(cookieParser());
 
 // routes
+import { userRouter } from "./Routes/user.route.js";
 
 // routes declaration
+server.use("lumbini/bhalwari/users", userRouter);
 
 // error handling
 app.use((err, req, res, next) => {
@@ -38,4 +40,4 @@ app.use((err, req, res, next) => {
   });
 });
 
-export {server};
+export { server };
