@@ -5,6 +5,23 @@ import { User } from "../Models/user.model.js";
 import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
 
+const generateAccessAndRefreshToken = async (userId) => {
+  try {
+    const user = await User.findById(userId);
+
+    const accessToken = user.generateAccessToken();
+
+    const refreshToken = user.generateRefreshToken();
+
+    user.refreshToken = refreshToken;
+    await user.save({ validateBeforeSave: false });
+
+    return { accessToken, refreshToken };
+  } catch (error) {
+    throw new apiError(500, "Sorry Something Went Wrong ");
+  }
+};
+
 const registerUser = asyncHandler(async (req, res) => {
   const {
     userName,
@@ -19,9 +36,7 @@ const registerUser = asyncHandler(async (req, res) => {
   } = req.body;
 
   if (
-    [userName, fullName, email, password].some(
-      (field) => field.trim() == ""
-    )
+    [userName, fullName, email, password].some((field) => field.trim() == "")
   ) {
     throw new apiError(400, "All Field are Required");
   }
@@ -49,9 +64,7 @@ const registerUser = asyncHandler(async (req, res) => {
     coverImage,
   });
 
-  const userCreated = await User.findById(userDB._id).select(
-    "-password "
-  );
+  const userCreated = await User.findById(userDB._id).select("-password ");
 
   if (!userCreated) {
     throw new apiError(500, "User Not Registered, Please Try again.....");
@@ -59,6 +72,46 @@ const registerUser = asyncHandler(async (req, res) => {
   return res
     .status(201)
     .json(new apiResponse(200, { userCreated }, "userCreatedSuccessfully"));
+});
+
+const Studentlogin = asyncHandler(async (req, res) => {
+  const { userName, email, rollno, password } = req.body;
+
+  if (!(userName, email, rollno, password)) {
+    throw new apiError(400, "all the fields are required");
+  }
+
+  const user = await User.find({
+    email,
+    userName,
+    rollno,
+  });
+
+  if (!user) {
+    throw new apiError(500, "Data not found");
+  }
+
+  const isPasswordCorrect = await user.isPasswordCorrect(password);
+
+  if (!isPasswordCorrect) {
+    throw new apiError(401, "Password didn't matched");
+  }
+
+  const { accessToken, refreshToken } = generateAccessAndRefreshToken(user._id);
+  const loggedInUser = await User.findById(user._id).select(
+    "-password -refreshToken"
+  );
+  const options = {
+    httpOnly: true,
+    secure: true,
+    sameSite: "none",
+  };
+
+  return res
+    .status(201)
+    .cookie("accessToken", accessToken, options)
+    .cookie("refreshToken", refreshToken, options)
+    .json(new apiResponse(201, { user }, "successfully loggedIn"));
 });
 
 export { registerUser };
