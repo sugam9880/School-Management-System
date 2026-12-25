@@ -4,6 +4,9 @@ dotenv.config({
   path: "./.env",
 });
 
+import dns from 'dns'
+dns.setServers(["8.8.8.8", "8.8.4.4"]);
+
 import connectDBFunction from './DB/index.js'
 import { server } from "./server.js";
 

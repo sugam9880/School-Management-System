@@ -3,7 +3,7 @@ import bcrypt from "bcrypt";
 
 const userSchema = new Schema(
   {
-    name: { type: String, required: true, trim: true },
+    fullName: { type: String, required: true, trim: true },
     email: {
       type: String,
       required: true,
@@ -18,7 +18,7 @@ const userSchema = new Schema(
     address: String,
     isActive: { type: Boolean, default: true },
   },
-  { discriminatorKey: "role", timestamps: true },
+  { discriminatorKey: "role", timestamps: true }
 );
 
 // hash the password before saving

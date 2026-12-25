@@ -1,7 +1,7 @@
-import { apiError } from "../Utils/apiErrors";
-import { apiResponse } from "../Utils/apiResponse";
-import { asyncHandler } from "../Utils/asyncHandler";
-import { User } from "../Models/user.model";
+import { apiError } from "../Utils/apiErrors.js";
+import { apiResponse } from "../Utils/apiResponse.js";
+import { asyncHandler } from "../Utils/asyncHandler.js";
+import { User } from "../Models/user.model.js";
 import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
 
@@ -19,7 +19,7 @@ const registerUser = asyncHandler(async (req, res) => {
   } = req.body;
 
   if (
-    [userName, fullName, email, password, avatar].some(
+    [userName, fullName, email, password].some(
       (field) => field.trim() == ""
     )
   ) {
@@ -50,7 +50,7 @@ const registerUser = asyncHandler(async (req, res) => {
   });
 
   const userCreated = await User.findById(userDB._id).select(
-    "-password -refreshToken"
+    "-password "
   );
 
   if (!userCreated) {

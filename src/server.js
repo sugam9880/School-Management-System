@@ -27,10 +27,10 @@ server.use(cookieParser());
 import { userRouter } from "./Routes/user.route.js";
 
 // routes declaration
-server.use("lumbini/bhalwari/users", userRouter);
+server.use("/lumbini/bhalwari/users/createAccount", userRouter);
 
 // error handling
-app.use((err, req, res, next) => {
+server.use((err, req, res, next) => {
   res.status(err.statusCode || 500).json({
     statusCode: err.statusCode || 500,
     message: err.message || "Something went wrong",

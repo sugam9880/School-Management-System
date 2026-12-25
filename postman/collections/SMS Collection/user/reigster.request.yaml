@@ -1,0 +1,25 @@
+$kind: http-request
+url: http://localhost:5000/lumbini/bhalwari/users/createAccount/register/createAccount
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"userName\":\"sugam_07\",\r
+
+    \    \"fullName\":\"Sugam Gyawali\",\r
+
+    \    \"email\":\"sugam@gmail.com\",\r
+
+    \    \"password\":\"sugam123456\",\r
+
+    \    \"address\":\"tilottama-06\",\r
+
+    \    \"phone\":\"988988989\",\r
+
+    \    \"gender\":\"male\"\r
+
+    \r
+
+    }"
+order: 1000
