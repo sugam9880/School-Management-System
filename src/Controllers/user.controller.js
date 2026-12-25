@@ -111,7 +111,85 @@ const Studentlogin = asyncHandler(async (req, res) => {
     .status(201)
     .cookie("accessToken", accessToken, options)
     .cookie("refreshToken", refreshToken, options)
-    .json(new apiResponse(201, { user }, "successfully loggedIn"));
+    .json(new apiResponse(201, { loggedInUser }, "successfully loggedIn"));
+});
+const Teacherslogin = asyncHandler(async (req, res) => {
+  const { userName, email, employeeId, password } = req.body;
+
+  if (!(userName, email, employeeId, password)) {
+    throw new apiError(400, "all the fields are required");
+  }
+
+  const user = await User.find({
+    email,
+    userName,
+    employeeId,
+  });
+
+  if (!user) {
+    throw new apiError(500, "Data not found");
+  }
+
+  const isPasswordCorrect = await user.isPasswordCorrect(password);
+
+  if (!isPasswordCorrect) {
+    throw new apiError(401, "Password didn't matched");
+  }
+
+  const { accessToken, refreshToken } = generateAccessAndRefreshToken(user._id);
+  const loggedInUser = await User.findById(user._id).select(
+    "-password -refreshToken"
+  );
+  const options = {
+    httpOnly: true,
+    secure: true,
+    sameSite: "none",
+  };
+
+  return res
+    .status(201)
+    .cookie("accessToken", accessToken, options)
+    .cookie("refreshToken", refreshToken, options)
+    .json(new apiResponse(201, { loggedInUser }, "successfully loggedIn"));
+});
+const NonTeachingStafflogin = asyncHandler(async (req, res) => {
+  const { userName, email, StaffId, password } = req.body;
+
+  if (!(userName, email, StaffId, password)) {
+    throw new apiError(400, "all the fields are required");
+  }
+
+  const user = await User.find({
+    email,
+    userName,
+    StaffId,
+  });
+
+  if (!user) {
+    throw new apiError(500, "Data not found");
+  }
+
+  const isPasswordCorrect = await user.isPasswordCorrect(password);
+
+  if (!isPasswordCorrect) {
+    throw new apiError(401, "Password didn't matched");
+  }
+
+  const { accessToken, refreshToken } = generateAccessAndRefreshToken(user._id);
+  const loggedInUser = await User.findById(user._id).select(
+    "-password -refreshToken"
+  );
+  const options = {
+    httpOnly: true,
+    secure: true,
+    sameSite: "none",
+  };
+
+  return res
+    .status(201)
+    .cookie("accessToken", accessToken, options)
+    .cookie("refreshToken", refreshToken, options)
+    .json(new apiResponse(201, { loggedInUser }, "successfully loggedIn"));
 });
 
 export { registerUser };
