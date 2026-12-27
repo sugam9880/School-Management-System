@@ -31,6 +31,13 @@ const registerUser = asyncHandler(async (req, res) => {
     address,
     phone,
     gender,
+    rollno,
+    employeeId,
+    staffId,
+    salary,
+    joiningDate,
+    experience,
+    qualification,
     avatar,
     coverImage,
   } = req.body;
@@ -60,6 +67,13 @@ const registerUser = asyncHandler(async (req, res) => {
     phone,
     address,
     gender,
+    rollno,
+    employeeId,
+    staffId,
+    salary,
+    joiningDate,
+    experience,
+    qualification,
     avatar,
     coverImage,
   });
@@ -192,4 +206,30 @@ const NonTeachingStafflogin = asyncHandler(async (req, res) => {
     .json(new apiResponse(201, { loggedInUser }, "successfully loggedIn"));
 });
 
-export { registerUser };
+const logout = asyncHandler(async (req, res) => {
+  User.findByIdAndUpdate(req.user._id, {
+    $set: {
+      refreshToken: undefined,
+    },
+  });
+
+  const options = {
+    httpOnly: true,
+    secure: true, // after we do this we cannot modify from front end we can only modify from server
+    sameSite: "none",
+  };
+
+  return res
+    .status(200)
+    .clearCookie("accessToken", options)
+    .clearCookie("refreshToken", options)
+    .json(new apiResponse(200, {}, "User Logged Out "));
+});
+
+export {
+  registerUser,
+  Studentlogin,
+  Teacherslogin,
+  NonTeachingStafflogin,
+  logout,
+};
