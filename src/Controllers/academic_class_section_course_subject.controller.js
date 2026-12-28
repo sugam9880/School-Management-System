@@ -1,6 +1,6 @@
-import { AcademicYear } from "../models/academicYear.model.js";
+import { AcademicYear } from "../Models/academicYear.model.js";
 import { asyncHandler } from "../Utils/asyncHandler.js";
-import { apiError } from "../utils/apiError.js";
+import { apiError } from "../Utils/apiError.js";
 import { apiResponse } from "../Utils/apiResponse.js";
 import mongoose from "mongoose";
 import { Course } from "../Models/course.model.js";
@@ -271,40 +271,17 @@ const deleteCourse = asyncHandler(async (req, res) => {
   res.status(200).json(new apiResponse(201, [], "successfully deleted"));
 });
 
-const createClass = asyncHandler(async (req, res) => {
-  const { name } = req.body;
-  if (!name) {
-    throw new apiError(400, "name is required");
-  }
-  const creatingClass = Class.create({
-    name,
-  });
-  return res.status(200).json(new apiResponse(201, [], "class created"));
-});
-const getClass = asyncHandler(async (req, res) => {
-  const { name } = req.body;
-  if (!name) {
-    const getAllClass = await Class.find();
-    return res
-      .status(200)
-      .json(new apiResponse(201, getAllClass, "getallclass"));
-  } else {
-    const getSpecificClass = await Class.find(name);
-    return res
-      .status(200)
-      .json(new apiResponse(201, { getSpecificClass }, "getallclass"));
-  }
-});
-// const deleteClass = asyncHandler(async(req,res)=>{
-//   const {name} = 
-// })
-
 export {
   createAcademicYear,
   getAllAcademicYears,
   getOneAcademicYearById,
   updateAcademicYear,
   setCurrentAcademicYear,
+  setCourse,
+  getAllCourse,
+  getOneSpecificCourse,
+  updateCourse,
+  deleteCourse,
 };
 
 // import { Router } from "express";

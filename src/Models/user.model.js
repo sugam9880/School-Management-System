@@ -6,25 +6,55 @@ const userSchema = new Schema(
   {
     fullName: { type: String, required: true, trim: true },
     email: {
-      type: { String },
+      type: String,
       required: true,
       unique: true,
       lowercase: true,
       trim: true,
     },
     password: { type: String, required: true, minlength: 8, select: false },
-    phone: { String },
-    avatar: { String },
+    phone: String,
+    avatar: String,
     gender: { type: String, enum: ["male", "female", "other"] },
-    rollno: { type: Number },
-    employeeId: { type: Number },
-    staffId: { type: Number },
-    salary: { Number },
-    joiningDate: { Number },
-    address: { String },
-    experience: { String },
-    qualification: { String },
-    refreshToken: { String },
+    // student only
+    rollno: {
+      type: Number,
+      required: function () {
+        return this.role === "student";
+      },
+    },
+    course: {
+      type: String,
+    },
+    section: {
+      type: String,
+    },
+    role: {
+      type: String,
+      enum: ["admin", "student", "teacher", "staff", "parent"],
+      required: true,
+    },
+    // teachers only
+    employeeId: {
+      type: String,
+      required: function () {
+        return this.role === "teacher";
+      },
+    },
+    //staff only
+    staffId: {
+      type: Number,
+      required: function () {
+        return this.role === "staff";
+      },
+    },
+    // teacher and staff
+    salary: Number,
+    joiningDate: Date,
+    address: String,
+    experience: String,
+    qualification: String,
+    refreshToken: String,
 
     isActive: { type: Boolean, default: true },
   },

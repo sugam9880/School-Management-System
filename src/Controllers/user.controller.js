@@ -22,7 +22,7 @@ const generateAccessAndRefreshToken = async (userId) => {
   }
 };
 
-const registerUser = asyncHandler(async (req, res) => {
+const registerStudent = asyncHandler(async (req, res) => {
   const {
     userName,
     fullName,
@@ -32,9 +32,65 @@ const registerUser = asyncHandler(async (req, res) => {
     phone,
     gender,
     rollno,
+    course,
+    section,
+    avatar,
+    coverImage,
+  } = req.body;
+
+  if (
+    [userName, fullName, email, password].some((field) => field.trim() == "")
+  ) {
+    throw new apiError(400, "All Field are Required");
+  }
+
+  const existerUser = await User.findOne({
+    $or: [{ userName }, { email }],
+  });
+
+  if (existerUser) {
+    throw new apiError(
+      409,
+      "User with this userName or email exist, Please simply login using the login button downside"
+    );
+  }
+
+  const userDB = await User.create({
+    fullName,
+    userName: userName.toLowerCase(),
+    email: email.toLowerCase(),
+    password,
+    phone,
+    address,
+    rollno,
+    gender,
+    avatar,
+    course,
+    section,
+    coverImage,
+    role: "studnet",
+  });
+
+  const userCreated = await User.findById(userDB._id).select("-password ");
+
+  if (!userCreated) {
+    throw new apiError(500, "User Not Registered, Please Try again.....");
+  }
+  return res
+    .status(201)
+    .json(new apiResponse(200, { userCreated }, "userCreatedSuccessfully"));
+});
+const registerTeacher = asyncHandler(async (req, res) => {
+  const {
+    userName,
+    fullName,
+    email,
+    password,
+    address,
+    phone,
     employeeId,
-    staffId,
     salary,
+    gender,
     joiningDate,
     experience,
     qualification,
@@ -67,15 +123,72 @@ const registerUser = asyncHandler(async (req, res) => {
     phone,
     address,
     gender,
-    rollno,
     employeeId,
-    staffId,
     salary,
     joiningDate,
     experience,
     qualification,
     avatar,
     coverImage,
+    role: "teacher",
+  });
+
+  const userCreated = await User.findById(userDB._id).select("-password ");
+
+  if (!userCreated) {
+    throw new apiError(500, "User Not Registered, Please Try again.....");
+  }
+  return res
+    .status(201)
+    .json(new apiResponse(200, { userCreated }, "userCreatedSuccessfully"));
+});
+const registerStaff = asyncHandler(async (req, res) => {
+  const {
+    userName,
+    fullName,
+    email,
+    password,
+    address,
+    phone,
+    staffId,
+    gender,
+    joiningDate,
+    salary,
+    avatar,
+    coverImage,
+  } = req.body;
+
+  if (
+    [userName, fullName, email, password].some((field) => field.trim() == "")
+  ) {
+    throw new apiError(400, "All Field are Required");
+  }
+
+  const existerUser = await User.findOne({
+    $or: [{ userName }, { email }],
+  });
+
+  if (existerUser) {
+    throw new apiError(
+      409,
+      "User with this userName or email exist, Please simply login using the login button downside"
+    );
+  }
+
+  const userDB = await User.create({
+    fullName,
+    userName: userName.toLowerCase(),
+    email: email.toLowerCase(),
+    password,
+    phone,
+    address,
+    staffId,
+    salary,
+    gender,
+    joiningDate,
+    avatar,
+    coverImage,
+    role: "staff",
   });
 
   const userCreated = await User.findById(userDB._id).select("-password ");
@@ -227,7 +340,9 @@ const logout = asyncHandler(async (req, res) => {
 });
 
 export {
-  registerUser,
+  registerStudent,
+  registerTeacher,
+  registerStaff,
   Studentlogin,
   Teacherslogin,
   NonTeachingStafflogin,
