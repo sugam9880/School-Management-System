@@ -72,7 +72,7 @@ userSchema.methods.isPasswordCorrect = async function (password) {
 };
 
 userSchema.method.generateAccessToken = function () {
-  jwt.sign(
+  return jwt.sign(
     {
       _id: this._id,
       email: this.email,
@@ -87,7 +87,7 @@ userSchema.method.generateAccessToken = function () {
 };
 
 userSchema.methods.generateRefreshToken = function () {
-  jwt.sign(
+  return jwt.sign(
     {
       _id: this._id,
     },
